@@ -17,6 +17,69 @@ const ai = new GoogleGenAI({
 
 const PRIMARY_MODEL = 'gemini-4-hydrogen';
 const FALLBACK_MODEL = 'gemini-3.1-flash-lite';
+const DEFAULT_GATEWAY_MODEL = 'google/gemini-2.5-flash';
+
+function getGatewayToken(): string | undefined {
+  return (
+    process.env.AI_GATEWAY_API_KEY?.trim() ||
+    process.env.VERCEL_OIDC_TOKEN?.trim() ||
+    undefined
+  );
+}
+
+function stripJsonFences(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```$/i, '')
+    .trim();
+}
+
+async function callVercelAiGateway(params: {
+  system: string;
+  prompt: string;
+}): Promise<string> {
+  const token = getGatewayToken();
+  if (!token) {
+    throw new Error(
+      'Neither AI_GATEWAY_API_KEY nor GEMINI_API_KEY is configured in environment secrets.'
+    );
+  }
+
+  const model = process.env.AI_GATEWAY_MODEL?.trim() || DEFAULT_GATEWAY_MODEL;
+  const res = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: params.system },
+        { role: 'user', content: params.prompt },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Vercel AI Gateway error (${res.status}): ${errText.slice(0, 300)}`);
+  }
+
+  const data = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+
+  const content = data.choices?.[0]?.message?.content;
+  if (!content) {
+    throw new Error('Vercel AI Gateway returned an empty response.');
+  }
+
+  return stripJsonFences(content);
+}
 
 async function generateWithFallback(
   params: Omit<GenerateContentParameters, 'model'>
@@ -160,7 +223,7 @@ const ANALYSIS_RESPONSE_SCHEMA = {
 };
 
 function normalizeAnalysis(rawText: string): VideoAnalysis {
-  const parsed = JSON.parse(rawText.trim());
+  const parsed = JSON.parse(stripJsonFences(rawText));
   const normalizeType = (val: string): 'Accumulating' | 'Distributing' | 'Mixed' | 'N/A' => {
     if (val === 'Accumulating' || val === 'Distributing' || val === 'Mixed') return val;
     return 'N/A';
@@ -204,8 +267,38 @@ export async function analyzeVideoTranscriptWithGemini(params: {
   transcript: string;
   criteria: AnalysisCriteria;
 }): Promise<VideoAnalysis> {
+  const useGateway = Boolean(process.env.AI_GATEWAY_API_KEY?.trim()) || (!process.env.GEMINI_API_KEY && Boolean(getGatewayToken()));
+
+  if (useGateway) {
+    const system = `${buildSystemInstruction(params.criteria)}\n\nOutput ONLY valid JSON matching the exact schema requested. No markdown fences.`;
+    const prompt = `Analyze this YouTube video transcript and return ONLY a valid JSON object with these exact keys:
+{
+  "signalScore": integer (1-10),
+  "shouldWatch": boolean,
+  "headlineSummary": string,
+  "articleBody": string (250-400 words in 2-3 paragraphs),
+  "moldovaRelevance": string,
+  "euNoiseFiltered": string,
+  "biasAndSponsorCheck": string,
+  "keyTakeaways": [string, string, string],
+  "etfsMentioned": [{"ticker": string, "isin": string, "name": string, "domicile": string, "type": "Accumulating"|"Distributing"|"Mixed"|"N/A", "ter": string, "beginnerNote": string}],
+  "glossary": [{"term": string, "simpleExplanation": string}]
+}
+
+Channel: ${params.channelName}
+Video Title: ${params.videoTitle}
+
+Transcript:
+${params.transcript.slice(0, 48000)}`;
+
+    const jsonText = await callVercelAiGateway({ system, prompt });
+    return normalizeAnalysis(jsonText);
+  }
+
   if (!process.env.GEMINI_API_KEY) {
-    throw new Error('GEMINI_API_KEY is not configured in environment secrets.');
+    throw new Error(
+      'No AI API key configured. Set AI_GATEWAY_API_KEY (for Vercel AI Gateway) or GEMINI_API_KEY in your environment variables.'
+    );
   }
 
   const response = await generateWithFallback({
@@ -227,71 +320,12 @@ ${params.transcript.slice(0, 48000)}`,
   return normalizeAnalysis(response.text ?? '{}');
 }
 
-export async function analyzeYouTubeVideoDirectWithGemini(params: {
-  videoId: string;
-  channelName: string;
-  videoTitle: string;
-  criteria: AnalysisCriteria;
-}): Promise<{ transcript: string; analysis: VideoAnalysis }> {
-  if (!process.env.GEMINI_API_KEY) {
-    throw new Error('GEMINI_API_KEY is not configured in environment secrets.');
-  }
-
-  const youtubeUrl = `https://www.youtube.com/watch?v=${params.videoId}`;
-
-  const response = await generateWithFallback({
-    contents: [
-      {
-        fileData: {
-          fileUri: youtubeUrl,
-        },
-      },
-      {
-        text: `Watch and listen carefully to this YouTube video (${params.videoTitle} by ${params.channelName}).
-First extract a detailed spoken transcript/content summary in "spokenDigest", and provide the complete structured editorial analysis for a Moldova-based ETF beginner.`,
-      },
-    ],
-    config: {
-      systemInstruction: buildSystemInstruction(params.criteria),
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          ...ANALYSIS_RESPONSE_SCHEMA.properties,
-          spokenDigest: {
-            type: Type.STRING,
-            description:
-              'Detailed chronological transcript summary capturing the main spoken points, arguments, numbers, and ETFs discussed in the video.',
-          },
-        },
-        required: [...ANALYSIS_RESPONSE_SCHEMA.required, 'spokenDigest'],
-      },
-    },
-  });
-
-  const rawText = response.text ?? '{}';
-  const parsed = JSON.parse(rawText.trim()) as { spokenDigest?: string };
-  const analysis = normalizeAnalysis(rawText);
-
-  return {
-    transcript:
-      parsed.spokenDigest?.trim() ||
-      `Direct Gemini video analysis of ${youtubeUrl} (${params.videoTitle}).`,
-    analysis,
-  };
-}
-
 export async function compileWeeklyDigestWithGemini(videos: VideoItem[]): Promise<{
   subject: string;
   editorialIntro: string;
   keyThemes: string[];
   priorityVideoId: string;
 }> {
-  if (!process.env.GEMINI_API_KEY) {
-    throw new Error('GEMINI_API_KEY is not configured in environment secrets.');
-  }
-
   const analyzed = videos.filter((v) => v.analysis);
   if (analyzed.length === 0) {
     throw new Error('At least one analyzed video is required to compile a weekly digest.');
@@ -304,41 +338,68 @@ export async function compileWeeklyDigestWithGemini(videos: VideoItem[]): Promis
     )
     .join('\n');
 
-  const response = await generateWithFallback({
-    contents: `Synthesize these analyzed European ETF videos into a cohesive Sunday Morning Weekly Digest for a beginner investor in Moldova.\n\nVideos:\n${summaryInput}`,
-    config: {
-      systemInstruction:
-        'You are the chief editor of a calm, intelligent weekly European ETF newsletter tailored for a beginner investor in Moldova. Avoid hype or urgency.',
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          subject: {
-            type: Type.STRING,
-            description: 'Calm, editorial email subject line summarizing the week.',
-          },
-          editorialIntro: {
-            type: Type.STRING,
-            description:
-              'A 3-4 sentence editorial introduction connecting the week’s videos, highlighting common threads, and advising which single dispatch to read first.',
-          },
-          keyThemes: {
-            type: Type.ARRAY,
-            items: { type: Type.STRING },
-            description: '2-4 short thematic phrases covered this week.',
-          },
-          priorityVideoId: {
-            type: Type.STRING,
-            description: 'The exact ID of the highest-signal video from the input list.',
-          },
-        },
-        required: ['subject', 'editorialIntro', 'keyThemes', 'priorityVideoId'],
-      },
-    },
-  });
+  const useGateway = Boolean(process.env.AI_GATEWAY_API_KEY?.trim()) || (!process.env.GEMINI_API_KEY && Boolean(getGatewayToken()));
 
-  const parsed = JSON.parse((response.text ?? '{}').trim());
+  let rawJsonText = '{}';
+
+  if (useGateway) {
+    const system =
+      'You are the chief editor of a calm, intelligent weekly European ETF newsletter tailored for a beginner investor in Moldova. Output ONLY valid JSON.';
+    const prompt = `Synthesize these analyzed European ETF videos into a cohesive Sunday Morning Weekly Digest and return ONLY valid JSON with keys:
+{
+  "subject": string,
+  "editorialIntro": string (3-4 sentences),
+  "keyThemes": [string],
+  "priorityVideoId": string (exact ID from input list)
+}
+
+Videos:
+${summaryInput}`;
+    rawJsonText = await callVercelAiGateway({ system, prompt });
+  } else {
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error(
+        'No AI API key configured. Set AI_GATEWAY_API_KEY (for Vercel AI Gateway) or GEMINI_API_KEY in your environment variables.'
+      );
+    }
+
+    const response = await generateWithFallback({
+      contents: `Synthesize these analyzed European ETF videos into a cohesive Sunday Morning Weekly Digest for a beginner investor in Moldova.\n\nVideos:\n${summaryInput}`,
+      config: {
+        systemInstruction:
+          'You are the chief editor of a calm, intelligent weekly European ETF newsletter tailored for a beginner investor in Moldova. Avoid hype or urgency.',
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            subject: {
+              type: Type.STRING,
+              description: 'Calm, editorial email subject line summarizing the week.',
+            },
+            editorialIntro: {
+              type: Type.STRING,
+              description:
+                'A 3-4 sentence editorial introduction connecting the week’s videos, highlighting common threads, and advising which single dispatch to read first.',
+            },
+            keyThemes: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+              description: '2-4 short thematic phrases covered this week.',
+            },
+            priorityVideoId: {
+              type: Type.STRING,
+              description: 'The exact ID of the highest-signal video from the input list.',
+            },
+          },
+          required: ['subject', 'editorialIntro', 'keyThemes', 'priorityVideoId'],
+        },
+      },
+    });
+    rawJsonText = response.text ?? '{}';
+  }
+
+  const parsed = JSON.parse(stripJsonFences(rawJsonText));
   const validPriority = analyzed.some((v) => v.id === parsed.priorityVideoId)
     ? String(parsed.priorityVideoId)
     : analyzed[0].id;
