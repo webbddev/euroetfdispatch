@@ -1,0 +1,6 @@
+{
+  "name": "EuroETF Dispatch",
+  "description": "YouTube channel extractor and weekly European ETF news digest tailored for beginner investors in Moldova.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
