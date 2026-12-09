@@ -510,7 +510,6 @@ export function DigestWorkspace() {
         body: JSON.stringify({
           videos: pool,
           recipientEmail: settings.recipientEmail,
-          senderEmail: settings.senderEmail,
           sendEmail,
         }),
       });
@@ -783,12 +782,12 @@ export function DigestWorkspace() {
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="email"
-                        value={settings.senderEmail ?? ''}
-                        onChange={(e) =>
-                          setSettings((prev) => ({ ...prev, senderEmail: e.target.value }))
-                        }
-                        placeholder="From (e.g. digest@yourdomain.com)"
-                        className="rounded-md border border-[#D6D0C4] bg-white px-3 py-2 text-xs text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#14532D] focus:outline-none min-w-[205px]"
+                        value="digest@tetradov.uk"
+                        readOnly
+                        disabled
+                        aria-label="Sender email"
+                        title="Verified sender address"
+                        className="rounded-md border border-[#DFD8CA] bg-[#EFEAE0] px-3 py-2 text-xs text-[#57534E] cursor-not-allowed min-w-[175px]"
                       />
                       <input
                         type="email"

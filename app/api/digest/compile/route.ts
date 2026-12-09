@@ -50,12 +50,7 @@ export async function POST(req: NextRequest) {
     if (body.sendEmail) {
       const resendKey = process.env.RESEND_API_KEY;
       const recipient = body.recipientEmail?.trim();
-      const customSender = body.senderEmail?.trim();
-      const fromAddress = customSender
-        ? customSender.includes('<')
-          ? customSender
-          : `EuroETF Dispatch <${customSender}>`
-        : process.env.DIGEST_FROM_EMAIL || 'EuroETF Dispatch <onboarding@resend.dev>';
+      const fromAddress = 'EuroETF Dispatch <digest@tetradov.uk>';
 
       if (!resendKey) {
         emailNotice =
