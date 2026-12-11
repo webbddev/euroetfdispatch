@@ -28,6 +28,7 @@ import type {
 } from '@/lib/types';
 import { ArticleDetail } from './ArticleDetail';
 import { ChannelManager } from './ChannelManager';
+import { ModeToggle } from './mode-toggle';
 import { TickersGlossaryView } from './TickersGlossaryView';
 
 type TabKey = 'digest' | 'articles' | 'channels' | 'glossary';
@@ -567,12 +568,12 @@ export function DigestWorkspace() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="border-b border-[#E7E2D8] bg-[#FBF9F5]/95 backdrop-blur-sm sticky top-0 z-30">
+      <header className="border-b border-[#E7E2D8] dark:border-[#2E2A25] bg-[#FBF9F5]/95 dark:bg-[#141210]/95 backdrop-blur-sm sticky top-0 z-30">
         <div className="mx-auto max-w-[1200px] px-6 py-4 flex items-center justify-between gap-8">
           <button
             type="button"
             onClick={() => setActiveTab('digest')}
-            className="font-serif text-xl font-semibold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 text-left cursor-pointer"
+            className="font-serif text-xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F1EA] whitespace-nowrap shrink-0 text-left cursor-pointer"
           >
             EuroETF Dispatch
           </button>
@@ -590,8 +591,8 @@ export function DigestWorkspace() {
                   onClick={() => setActiveTab(item.key)}
                   className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'border-[#14532D] text-[#1C1917]'
-                      : 'border-transparent text-[#57534E] hover:text-[#1C1917]'
+                      ? 'border-[#14532D] dark:border-[#4ADE80] text-[#1C1917] dark:text-[#F5F1EA]'
+                      : 'border-transparent text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F5F1EA]'
                   }`}
                 >
                   {item.label}
@@ -600,12 +601,13 @@ export function DigestWorkspace() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ModeToggle />
             <button
               type="button"
               onClick={handleSyncChannels}
               disabled={syncing}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 dark:bg-[#166534] dark:hover:bg-[#15803D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               {syncing ? 'Syncing...' : 'Sync Channels'}
@@ -614,7 +616,7 @@ export function DigestWorkspace() {
         </div>
 
         {/* Mobile navigation row */}
-        <div className="flex md:hidden border-t border-[#ECE7DD] px-4 py-2 gap-4 overflow-x-auto">
+        <div className="flex md:hidden border-t border-[#ECE7DD] dark:border-[#2E2A25] px-4 py-2 gap-4 overflow-x-auto">
           {navItems.map((item) => {
             const active = activeTab === item.key;
             return (
@@ -624,8 +626,8 @@ export function DigestWorkspace() {
                 onClick={() => setActiveTab(item.key)}
                 className={`text-xs font-medium py-1 border-b-2 whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-[#14532D] text-[#1C1917]'
-                    : 'border-transparent text-[#57534E]'
+                    ? 'border-[#14532D] dark:border-[#4ADE80] text-[#1C1917] dark:text-[#F5F1EA]'
+                    : 'border-transparent text-[#57534E] dark:text-[#A8A29E]'
                 }`}
               >
                 {item.label}
@@ -641,8 +643,8 @@ export function DigestWorkspace() {
             role="status"
             className={`rounded-lg border px-4 py-3 text-sm flex items-center justify-between gap-4 ${
               notice.type === 'error'
-                ? 'border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]'
-                : 'border-[#D1E2D7] bg-[#F2F7F4] text-[#14532D]'
+                ? 'border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B] dark:border-[#7F1D1D] dark:bg-[#2A1215] dark:text-[#FCA5A5]'
+                : 'border-[#D1E2D7] bg-[#F2F7F4] text-[#14532D] dark:border-[#1E3A2A] dark:bg-[#132219] dark:text-[#4ADE80]'
             }`}
           >
             <span>{notice.text}</span>
@@ -667,17 +669,17 @@ export function DigestWorkspace() {
               className="space-y-12"
             >
               {/* Editorial Hero Split */}
-              <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-10 border-b border-[#E7E2D8]">
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-10 border-b border-[#E7E2D8] dark:border-[#2E2A25]">
                 <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
                   <div className="space-y-4">
-                    <p className="text-xs tracking-widest uppercase text-[#78716C] tabular-nums">
+                    <p className="text-xs tracking-widest uppercase text-[#78716C] dark:text-[#A8A29E] tabular-nums">
                       Weekly European ETF Briefing · Moldova Edition ·{' '}
                       {channels.filter((c) => c.isActive).length} Channels Tracked
                     </p>
-                    <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#1C1917] leading-[1.1] text-balance">
+                    <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#1C1917] dark:text-[#F5F1EA] leading-[1.1] text-balance">
                       Calm ETF Research for Investors in Moldova
                     </h1>
-                    <p className="text-base text-[#44403C] leading-relaxed max-w-xl">
+                    <p className="text-base text-[#44403C] dark:text-[#D6D0C4] leading-relaxed max-w-xl">
                       Monitors European ETF YouTube channels, extracts transcripts, strips out
                       clickbait and EU-only tax wrappers, and compiles a Sunday-ready dispatch
                       focused on UCITS fundamentals.
@@ -689,7 +691,7 @@ export function DigestWorkspace() {
                       type="button"
                       onClick={() => handleCompileDigest(false)}
                       disabled={compilingDigest}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#1C1917] text-white rounded-md hover:bg-[#292524] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#1C1917] text-white dark:bg-[#F5F1EA] dark:text-[#1C1917] rounded-md hover:bg-[#292524] dark:hover:bg-[#E7E2D8] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4" />
                       {compilingDigest ? 'Compiling Briefing...' : 'Compile Weekly Digest'}
@@ -697,14 +699,14 @@ export function DigestWorkspace() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('articles')}
-                      className="px-4 py-2.5 text-sm font-medium border border-[#D6D0C4] bg-white text-[#1C1917] rounded-md hover:bg-[#F7F4EE] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="px-4 py-2.5 text-sm font-medium border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#1C1917] text-[#1C1917] dark:text-[#F5F1EA] rounded-md hover:bg-[#F7F4EE] dark:hover:bg-[#26221E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Analyze a Video URL
                     </button>
                   </div>
                 </div>
 
-                <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[320px] rounded-lg overflow-hidden border border-[#E7E2D8] bg-[#F3EFE6]">
+                <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[320px] rounded-lg overflow-hidden border border-[#E7E2D8] dark:border-[#2E2A25] bg-[#F3EFE6] dark:bg-[#1C1917]">
                   <Image
                     src={heroMapImage}
                     alt="Editorial map connecting London, Frankfurt, Paris, and Chisinau"
@@ -718,48 +720,50 @@ export function DigestWorkspace() {
 
               {/* Weekly Digest Briefing & Email Builder */}
               {latestDigest && (
-                <section className="rounded-lg border border-[#E7E2D8] bg-[#F3EFE6]/70 p-6 sm:p-8 space-y-6">
+                <section className="rounded-lg border border-[#E7E2D8] dark:border-[#2E2A25] bg-[#F3EFE6]/70 dark:bg-[#1C1917] p-6 sm:p-8 space-y-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-2 max-w-3xl">
-                      <p className="text-xs tracking-widest uppercase text-[#57534E] tabular-nums">
+                      <p className="text-xs tracking-widest uppercase text-[#57534E] dark:text-[#A8A29E] tabular-nums">
                         Current Weekly Issue · {latestDigest.weekLabel} ·{' '}
                         {latestDigest.videoIds.length} Briefings Included
                       </p>
-                      <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1C1917] text-balance">
+                      <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1C1917] dark:text-[#F5F1EA] text-balance">
                         {latestDigest.subject}
                       </h2>
                     </div>
                   </div>
 
-                  <p className="text-[15.5px] leading-relaxed text-[#292524] max-w-3xl">
+                  <p className="text-[15.5px] leading-relaxed text-[#292524] dark:text-[#E7E2D8] max-w-3xl">
                     {latestDigest.editorialIntro}
                   </p>
 
                   {latestDigest.keyThemes.length > 0 && (
-                    <p className="text-xs text-[#57534E]">
-                      <span className="font-semibold text-[#1C1917]">Themes: </span>
+                    <p className="text-xs text-[#57534E] dark:text-[#A8A29E]">
+                      <span className="font-semibold text-[#1C1917] dark:text-[#F5F1EA]">
+                        Themes:{' '}
+                      </span>
                       {latestDigest.keyThemes.join(' · ')}
                     </p>
                   )}
 
                   {/* Newsletter Delivery & Export Toolbar */}
-                  <div className="pt-5 border-t border-[#DFD8CA] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="pt-5 border-t border-[#DFD8CA] dark:border-[#2E2A25] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => setShowEmailPreview((prev) => !prev)}
-                        className="px-3.5 py-2 text-xs font-medium border border-[#D6D0C4] bg-white text-[#1C1917] rounded-md hover:bg-[#FBF9F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="px-3.5 py-2 text-xs font-medium border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F5F1EA] rounded-md hover:bg-[#FBF9F5] dark:hover:bg-[#26221E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {showEmailPreview ? 'Hide Email Preview' : 'Preview HTML Email'}
                       </button>
                       <button
                         type="button"
                         onClick={handleCopyHtml}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-[#D6D0C4] bg-white text-[#1C1917] rounded-md hover:bg-[#FBF9F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F5F1EA] rounded-md hover:bg-[#FBF9F5] dark:hover:bg-[#26221E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {copiedHtml ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-[#14532D]" />
+                            <Check className="w-3.5 h-3.5 text-[#14532D] dark:text-[#4ADE80]" />
                             Copied HTML
                           </>
                         ) : (
@@ -772,7 +776,7 @@ export function DigestWorkspace() {
                       <button
                         type="button"
                         onClick={handleDownloadHtml}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-[#D6D0C4] bg-white text-[#1C1917] rounded-md hover:bg-[#FBF9F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F5F1EA] rounded-md hover:bg-[#FBF9F5] dark:hover:bg-[#26221E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Download .html
@@ -787,7 +791,7 @@ export function DigestWorkspace() {
                         disabled
                         aria-label="Sender email"
                         title="Verified sender address"
-                        className="rounded-md border border-[#DFD8CA] bg-[#EFEAE0] px-3 py-2 text-xs text-[#57534E] cursor-not-allowed min-w-[175px]"
+                        className="rounded-md border border-[#DFD8CA] dark:border-[#2E2A25] bg-[#EFEAE0] dark:bg-[#221F1C] px-3 py-2 text-xs text-[#57534E] dark:text-[#A8A29E] cursor-not-allowed min-w-[175px]"
                       />
                       <input
                         type="email"
@@ -796,13 +800,13 @@ export function DigestWorkspace() {
                           setSettings((prev) => ({ ...prev, recipientEmail: e.target.value }))
                         }
                         placeholder="To (recipient email)"
-                        className="rounded-md border border-[#D6D0C4] bg-white px-3 py-2 text-xs text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#14532D] focus:outline-none min-w-[195px]"
+                        className="rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#141210] px-3 py-2 text-xs text-[#1C1917] dark:text-[#F5F1EA] placeholder:text-[#A8A29E] dark:placeholder:text-[#78716C] focus:border-[#14532D] dark:focus:border-[#4ADE80] focus:outline-none min-w-[195px]"
                       />
                       <button
                         type="button"
                         onClick={() => handleCompileDigest(true)}
                         disabled={compilingDigest || !settings.recipientEmail.trim()}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 dark:bg-[#166534] dark:hover:bg-[#15803D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         Send Digest
@@ -815,7 +819,7 @@ export function DigestWorkspace() {
                       <iframe
                         title="Weekly Digest Email Preview"
                         srcDoc={latestDigest.htmlContent}
-                        className="w-full h-[540px] rounded-md border border-[#D6D0C4] bg-white"
+                        className="w-full h-[540px] rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white"
                       />
                     </div>
                   )}
@@ -825,10 +829,10 @@ export function DigestWorkspace() {
               {/* Lead Story + Secondary Dispatches */}
               <section className="space-y-2">
                 <div className="flex items-baseline justify-between gap-4 pb-2">
-                  <h2 className="font-serif text-2xl font-medium text-[#1C1917]">
+                  <h2 className="font-serif text-2xl font-medium text-[#1C1917] dark:text-[#F5F1EA]">
                     Dispatches in This Issue
                   </h2>
-                  <span className="text-xs text-[#78716C] tabular-nums">
+                  <span className="text-xs text-[#78716C] dark:text-[#A8A29E] tabular-nums">
                     Ranked for Moldova beginner relevance
                   </span>
                 </div>
@@ -866,13 +870,13 @@ export function DigestWorkspace() {
               className="space-y-10"
             >
               {/* Single-Video Extractor & Criteria */}
-              <section className="rounded-lg border border-[#E7E2D8] bg-white p-6 space-y-5">
+              <section className="rounded-lg border border-[#E7E2D8] dark:border-[#2E2A25] bg-white dark:bg-[#1C1917] p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h2 className="font-serif text-2xl font-medium text-[#1C1917]">
+                    <h2 className="font-serif text-2xl font-medium text-[#1C1917] dark:text-[#F5F1EA]">
                       Extract &amp; Analyze Any ETF Video
                     </h2>
-                    <p className="text-sm text-[#57534E]">
+                    <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">
                       Paste a YouTube video link to extract its transcript and generate a
                       Moldova-tailored article.
                     </p>
@@ -880,7 +884,7 @@ export function DigestWorkspace() {
                   <button
                     type="button"
                     onClick={() => setShowCriteria((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-[#D6D0C4] bg-[#FBF9F5] text-[#1C1917] rounded-md hover:bg-[#F3EFE6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-[#D6D0C4] dark:border-[#3A342E] bg-[#FBF9F5] dark:bg-[#141210] text-[#1C1917] dark:text-[#F5F1EA] rounded-md hover:bg-[#F3EFE6] dark:hover:bg-[#26221E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     {showCriteria ? 'Hide Agent Criteria' : 'Edit Agent Criteria'}
@@ -894,12 +898,12 @@ export function DigestWorkspace() {
                       value={quickUrl}
                       onChange={(e) => setQuickUrl(e.target.value)}
                       placeholder="https://www.youtube.com/watch?v=... or video ID"
-                      className="flex-1 rounded-md border border-[#D6D0C4] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#14532D] focus:outline-none"
+                      className="flex-1 rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-[#FBF9F5] dark:bg-[#141210] px-3.5 py-2.5 text-sm text-[#1C1917] dark:text-[#F5F1EA] placeholder:text-[#A8A29E] dark:placeholder:text-[#78716C] focus:border-[#14532D] dark:focus:border-[#4ADE80] focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={analyzingQuick || (!quickUrl.trim() && !quickTranscript.trim())}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 dark:bg-[#166534] dark:hover:bg-[#15803D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4" />
                       {analyzingQuick ? 'Analyzing...' : 'Extract & Analyze'}
@@ -910,7 +914,7 @@ export function DigestWorkspace() {
                     <button
                       type="button"
                       onClick={() => setNeedsManualTranscript((prev) => !prev)}
-                      className="text-xs text-[#57534E] hover:text-[#1C1917] underline"
+                      className="text-xs text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F5F1EA] underline"
                     >
                       {needsManualTranscript
                         ? 'Hide manual transcript box'
@@ -925,11 +929,11 @@ export function DigestWorkspace() {
                         value={quickTranscript}
                         onChange={(e) => setQuickTranscript(e.target.value)}
                         placeholder="Paste video transcript text here..."
-                        className="w-full rounded-md border border-[#D6D0C4] bg-[#FBF9F5] p-3 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#14532D] focus:outline-none"
+                        className="w-full rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-[#FBF9F5] dark:bg-[#141210] p-3 text-sm text-[#1C1917] dark:text-[#F5F1EA] placeholder:text-[#A8A29E] dark:placeholder:text-[#78716C] focus:border-[#14532D] dark:focus:border-[#4ADE80] focus:outline-none"
                       />
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-3">
-                          <label className="px-3 py-1.5 text-xs font-medium border border-[#D6D0C4] bg-white text-[#44403C] rounded-md hover:bg-[#F7F4EE] transition-colors cursor-pointer whitespace-nowrap">
+                          <label className="px-3 py-1.5 text-xs font-medium border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#141210] text-[#44403C] dark:text-[#D6D0C4] rounded-md hover:bg-[#F7F4EE] dark:hover:bg-[#26221E] transition-colors cursor-pointer whitespace-nowrap">
                             Upload .txt / .srt file
                             <input
                               type="file"
@@ -944,7 +948,7 @@ export function DigestWorkspace() {
                               }}
                             />
                           </label>
-                          <span className="text-xs text-[#78716C] tabular-nums">
+                          <span className="text-xs text-[#78716C] dark:text-[#A8A29E] tabular-nums">
                             {quickTranscript.trim()
                               ? `${quickTranscript.trim().split(/\s+/).length.toLocaleString()} words ready`
                               : 'Paste text or upload a transcript file'}
@@ -953,7 +957,7 @@ export function DigestWorkspace() {
                         <button
                           type="submit"
                           disabled={analyzingQuick || !quickTranscript.trim()}
-                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#1C1917] text-white rounded-md hover:bg-[#292524] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#1C1917] text-white dark:bg-[#F5F1EA] dark:text-[#1C1917] rounded-md hover:bg-[#292524] dark:hover:bg-[#E7E2D8] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           {analyzingQuick ? 'Analyzing Transcript...' : 'Analyze Pasted Transcript'}
@@ -964,9 +968,9 @@ export function DigestWorkspace() {
                 </form>
 
                 {showCriteria && (
-                  <div className="pt-5 border-t border-[#E7E2D8] grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="pt-5 border-t border-[#E7E2D8] dark:border-[#2E2A25] grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#57534E] dark:text-[#A8A29E]">
                         Investor Jurisdiction Profile
                       </label>
                       <input
@@ -978,11 +982,11 @@ export function DigestWorkspace() {
                             criteria: { ...prev.criteria, investorLocation: e.target.value },
                           }))
                         }
-                        className="w-full rounded-md border border-[#D6D0C4] bg-[#FBF9F5] px-3 py-2 text-sm text-[#1C1917]"
+                        className="w-full rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-[#FBF9F5] dark:bg-[#141210] px-3 py-2 text-sm text-[#1C1917] dark:text-[#F5F1EA]"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#57534E] dark:text-[#A8A29E]">
                         Custom Focus Prompt
                       </label>
                       <input
@@ -994,10 +998,10 @@ export function DigestWorkspace() {
                             criteria: { ...prev.criteria, customFocus: e.target.value },
                           }))
                         }
-                        className="w-full rounded-md border border-[#D6D0C4] bg-[#FBF9F5] px-3 py-2 text-sm text-[#1C1917]"
+                        className="w-full rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-[#FBF9F5] dark:bg-[#141210] px-3 py-2 text-sm text-[#1C1917] dark:text-[#F5F1EA]"
                       />
                     </div>
-                    <div className="md:col-span-2 flex flex-wrap gap-5 pt-1 text-xs text-[#292524]">
+                    <div className="md:col-span-2 flex flex-wrap gap-5 pt-1 text-xs text-[#292524] dark:text-[#D6D0C4]">
                       <label className="inline-flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
@@ -1048,14 +1052,14 @@ export function DigestWorkspace() {
               {/* Filter & Search Toolbar */}
               <section className="space-y-4">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-1 p-1 bg-[#EFEAE0] rounded-lg">
+                  <div className="flex flex-wrap items-center gap-1 p-1 bg-[#EFEAE0] dark:bg-[#221F1C] rounded-lg">
                     <button
                       type="button"
                       onClick={() => setChannelFilter('all')}
                       className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         channelFilter === 'all'
-                          ? 'bg-white text-[#1C1917] shadow-xs'
-                          : 'text-[#57534E] hover:text-[#1C1917]'
+                          ? 'bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F5F1EA] shadow-xs'
+                          : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F5F1EA]'
                       }`}
                     >
                       All Channels
@@ -1067,8 +1071,8 @@ export function DigestWorkspace() {
                         onClick={() => setChannelFilter(ch.id)}
                         className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           channelFilter === ch.id
-                            ? 'bg-white text-[#1C1917] shadow-xs'
-                            : 'text-[#57534E] hover:text-[#1C1917]'
+                            ? 'bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F5F1EA] shadow-xs'
+                            : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F5F1EA]'
                         }`}
                       >
                         {ch.name}
@@ -1077,14 +1081,14 @@ export function DigestWorkspace() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1 p-1 bg-[#EFEAE0] rounded-lg">
+                    <div className="flex items-center gap-1 p-1 bg-[#EFEAE0] dark:bg-[#221F1C] rounded-lg">
                       <button
                         type="button"
                         onClick={() => setSignalFilter('all')}
                         className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           signalFilter === 'all'
-                            ? 'bg-white text-[#1C1917] shadow-xs'
-                            : 'text-[#57534E] hover:text-[#1C1917]'
+                            ? 'bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F5F1EA] shadow-xs'
+                            : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F5F1EA]'
                         }`}
                       >
                         All Signals
@@ -1094,8 +1098,8 @@ export function DigestWorkspace() {
                         onClick={() => setSignalFilter('high')}
                         className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           signalFilter === 'high'
-                            ? 'bg-white text-[#1C1917] shadow-xs'
-                            : 'text-[#57534E] hover:text-[#1C1917]'
+                            ? 'bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F5F1EA] shadow-xs'
+                            : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F5F1EA]'
                         }`}
                       >
                         High Signal 7+
@@ -1103,20 +1107,20 @@ export function DigestWorkspace() {
                     </div>
 
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-[#78716C] dark:text-[#A8A29E] absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search ticker or topic..."
-                        className="rounded-md border border-[#D6D0C4] bg-white pl-8 pr-3 py-1.5 text-xs text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#14532D] focus:outline-none"
+                        className="rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#1C1917] pl-8 pr-3 py-1.5 text-xs text-[#1C1917] dark:text-[#F5F1EA] placeholder:text-[#A8A29E] dark:placeholder:text-[#78716C] focus:border-[#14532D] dark:focus:border-[#4ADE80] focus:outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
                 {filteredArticles.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-[#D6D0C4] p-10 text-center text-sm text-[#78716C]">
+                  <p className="rounded-lg border border-dashed border-[#D6D0C4] dark:border-[#3A342E] p-10 text-center text-sm text-[#78716C] dark:text-[#A8A29E]">
                     No articles match your current filter.
                   </p>
                 ) : (
@@ -1194,8 +1198,8 @@ export function DigestWorkspace() {
         </AnimatePresence>
       </main>
 
-      <footer className="border-t border-[#E7E2D8] mt-16">
-        <div className="mx-auto max-w-[1200px] px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78716C]">
+      <footer className="border-t border-[#E7E2D8] dark:border-[#2E2A25] mt-16">
+        <div className="mx-auto max-w-[1200px] px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78716C] dark:text-[#A8A29E]">
           <span>
             EuroETF Dispatch · Educational research companion for Moldova-based ETF beginners
           </span>
