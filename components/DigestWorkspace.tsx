@@ -54,7 +54,12 @@ export function DigestWorkspace() {
   const [syncing, setSyncing] = useState(false);
   const [analyzingId, setAnalyzingId] = useState<string | null>(null);
   const [compilingDigest, setCompilingDigest] = useState(false);
-  const [notice, setNotice] = useState<{ type: 'info' | 'error'; text: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    type: 'info' | 'error';
+    text: string;
+    actionLabel?: string;
+    actionTab?: TabKey;
+  } | null>(null);
 
   // Digest email preview / delivery states
   const [showEmailPreview, setShowEmailPreview] = useState(false);
@@ -405,6 +410,8 @@ export function DigestWorkspace() {
       setNotice({
         type: 'info',
         text: `Analyzed "${video.title}" — Signal ${data.analysis.signalScore}/10.`,
+        actionLabel: 'View in Articles',
+        actionTab: 'articles',
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Analysis failed.';
@@ -566,21 +573,21 @@ export function DigestWorkspace() {
   const secondaryVideos = digestVideos.slice(1);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="border-b border-[#E7E2D8] dark:border-[#2E2A25] bg-[#FBF9F5]/95 dark:bg-[#141210]/95 backdrop-blur-sm sticky top-0 z-30">
-        <div className="mx-auto max-w-[1200px] px-6 py-4 flex items-center justify-between gap-8">
+        <div className="mx-auto max-w-[1200px] px-3.5 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-6">
           <button
             type="button"
             onClick={() => setActiveTab('digest')}
-            className="font-serif text-xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F1EA] whitespace-nowrap shrink-0 text-left cursor-pointer"
+            className="font-serif text-[15px] sm:text-xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F1EA] whitespace-nowrap shrink-0 text-left cursor-pointer"
           >
             EuroETF Dispatch
           </button>
 
           <nav
             aria-label="Primary sections"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden lg:flex items-center gap-7 text-sm font-medium"
           >
             {navItems.map((item) => {
               const active = activeTab === item.key;
@@ -601,22 +608,22 @@ export function DigestWorkspace() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <ModeToggle />
             <button
               type="button"
               onClick={handleSyncChannels}
               disabled={syncing}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 dark:bg-[#166534] dark:hover:bg-[#15803D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 text-xs font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 dark:bg-[#166534] dark:hover:bg-[#15803D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
-              {syncing ? 'Syncing...' : 'Sync Channels'}
+              <span>{syncing ? 'Syncing...' : 'Sync Channels'}</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile navigation row */}
-        <div className="flex md:hidden border-t border-[#ECE7DD] dark:border-[#2E2A25] px-4 py-2 gap-4 overflow-x-auto">
+        {/* Mobile & tablet navigation row */}
+        <div className="flex lg:hidden border-t border-[#ECE7DD] dark:border-[#2E2A25] px-3.5 sm:px-6 py-2 gap-4 sm:gap-6 overflow-x-auto">
           {navItems.map((item) => {
             const active = activeTab === item.key;
             return (
@@ -624,7 +631,7 @@ export function DigestWorkspace() {
                 key={item.key}
                 type="button"
                 onClick={() => setActiveTab(item.key)}
-                className={`text-xs font-medium py-1 border-b-2 whitespace-nowrap shrink-0 ${
+                className={`text-xs sm:text-[13px] font-medium py-1 border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'border-[#14532D] dark:border-[#4ADE80] text-[#1C1917] dark:text-[#F5F1EA]'
                     : 'border-transparent text-[#57534E] dark:text-[#A8A29E]'
@@ -637,7 +644,7 @@ export function DigestWorkspace() {
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-[1200px] px-6 py-10 space-y-10">
+      <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 sm:px-6 py-6 sm:py-10 space-y-10">
         {notice && (
           <div
             role="status"
@@ -647,7 +654,31 @@ export function DigestWorkspace() {
                 : 'border-[#D1E2D7] bg-[#F2F7F4] text-[#14532D] dark:border-[#1E3A2A] dark:bg-[#132219] dark:text-[#4ADE80]'
             }`}
           >
-            <span>{notice.text}</span>
+            <span className="min-w-0">
+              {notice.text}
+              {notice.actionLabel && notice.actionTab && (
+                <>
+                  {' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetTab = notice.actionTab!;
+                      if (targetTab === 'articles') {
+                        setChannelFilter('all');
+                        setSignalFilter('all');
+                        setSearchQuery('');
+                      }
+                      setActiveTab(targetTab);
+                      setNotice(null);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="font-semibold underline underline-offset-2 hover:opacity-80 cursor-pointer"
+                  >
+                    {notice.actionLabel} →
+                  </button>
+                </>
+              )}
+            </span>
             <button
               type="button"
               onClick={() => setNotice(null)}
@@ -720,9 +751,9 @@ export function DigestWorkspace() {
 
               {/* Weekly Digest Briefing & Email Builder */}
               {latestDigest && (
-                <section className="rounded-lg border border-[#E7E2D8] dark:border-[#2E2A25] bg-[#F3EFE6]/70 dark:bg-[#1C1917] p-6 sm:p-8 space-y-6">
+                <section className="rounded-lg border border-[#E7E2D8] dark:border-[#2E2A25] bg-[#F3EFE6]/70 dark:bg-[#1C1917] p-5 sm:p-8 space-y-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-2 max-w-3xl">
+                    <div className="space-y-2 max-w-3xl min-w-0">
                       <p className="text-xs tracking-widest uppercase text-[#57534E] dark:text-[#A8A29E] tabular-nums">
                         Current Weekly Issue · {latestDigest.weekLabel} ·{' '}
                         {latestDigest.videoIds.length} Briefings Included
@@ -783,7 +814,7 @@ export function DigestWorkspace() {
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
                       <input
                         type="email"
                         value="digest@tetradov.uk"
@@ -791,7 +822,7 @@ export function DigestWorkspace() {
                         disabled
                         aria-label="Sender email"
                         title="Verified sender address"
-                        className="rounded-md border border-[#DFD8CA] dark:border-[#2E2A25] bg-[#EFEAE0] dark:bg-[#221F1C] px-3 py-2 text-xs text-[#57534E] dark:text-[#A8A29E] cursor-not-allowed min-w-[175px]"
+                        className="w-full sm:w-auto sm:min-w-[175px] rounded-md border border-[#DFD8CA] dark:border-[#2E2A25] bg-[#EFEAE0] dark:bg-[#221F1C] px-3 py-2 text-xs text-[#57534E] dark:text-[#A8A29E] cursor-not-allowed"
                       />
                       <input
                         type="email"
@@ -800,13 +831,13 @@ export function DigestWorkspace() {
                           setSettings((prev) => ({ ...prev, recipientEmail: e.target.value }))
                         }
                         placeholder="To (recipient email)"
-                        className="rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#141210] px-3 py-2 text-xs text-[#1C1917] dark:text-[#F5F1EA] placeholder:text-[#A8A29E] dark:placeholder:text-[#78716C] focus:border-[#14532D] dark:focus:border-[#4ADE80] focus:outline-none min-w-[195px]"
+                        className="w-full sm:w-auto sm:min-w-[195px] rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#141210] px-3 py-2 text-xs text-[#1C1917] dark:text-[#F5F1EA] placeholder:text-[#A8A29E] dark:placeholder:text-[#78716C] focus:border-[#14532D] dark:focus:border-[#4ADE80] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleCompileDigest(true)}
                         disabled={compilingDigest || !settings.recipientEmail.trim()}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 dark:bg-[#166534] dark:hover:bg-[#15803D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#14532D] text-white rounded-md hover:bg-[#14532D]/90 dark:bg-[#166534] dark:hover:bg-[#15803D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         Send Digest
@@ -819,7 +850,7 @@ export function DigestWorkspace() {
                       <iframe
                         title="Weekly Digest Email Preview"
                         srcDoc={latestDigest.htmlContent}
-                        className="w-full h-[540px] rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white"
+                        className="w-full h-[420px] sm:h-[540px] rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white"
                       />
                     </div>
                   )}
@@ -1106,14 +1137,14 @@ export function DigestWorkspace() {
                       </button>
                     </div>
 
-                    <div className="relative">
+                    <div className="relative w-full sm:w-auto">
                       <Search className="w-3.5 h-3.5 text-[#78716C] dark:text-[#A8A29E] absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search ticker or topic..."
-                        className="rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#1C1917] pl-8 pr-3 py-1.5 text-xs text-[#1C1917] dark:text-[#F5F1EA] placeholder:text-[#A8A29E] dark:placeholder:text-[#78716C] focus:border-[#14532D] dark:focus:border-[#4ADE80] focus:outline-none"
+                        className="w-full sm:w-auto rounded-md border border-[#D6D0C4] dark:border-[#3A342E] bg-white dark:bg-[#1C1917] pl-8 pr-3 py-1.5 text-xs text-[#1C1917] dark:text-[#F5F1EA] placeholder:text-[#A8A29E] dark:placeholder:text-[#78716C] focus:border-[#14532D] dark:focus:border-[#4ADE80] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1178,6 +1209,103 @@ export function DigestWorkspace() {
                 }}
                 onSyncChannels={handleSyncChannels}
                 onAnalyzePendingVideo={handleAnalyzeVideo}
+                onDismissPendingVideo={(id) => {
+                  const target = videos.find((v) => v.id === id);
+                  setVideos((prev) =>
+                    prev.map((v) =>
+                      v.id === id ? { ...v, status: 'DISMISSED', errorMessage: undefined } : v
+                    )
+                  );
+                  if (target) {
+                    setNotice({
+                      type: 'info',
+                      text: `Removed "${target.title}" from the uploads queue.`,
+                    });
+                  }
+                  fetch('/api/videos', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, status: 'DISMISSED' }),
+                  }).catch(() => {});
+                }}
+                onClearPendingQueue={() => {
+                  const pendingIds = videos
+                    .filter((v) => v.status !== 'ANALYZED' && v.status !== 'DISMISSED')
+                    .map((v) => v.id);
+                  if (pendingIds.length === 0) return;
+                  const idSet = new Set(pendingIds);
+                  setVideos((prev) =>
+                    prev.map((v) =>
+                      idSet.has(v.id)
+                        ? { ...v, status: 'DISMISSED', errorMessage: undefined }
+                        : v
+                    )
+                  );
+                  setNotice({
+                    type: 'info',
+                    text: `Cleared ${pendingIds.length} item${pendingIds.length === 1 ? '' : 's'} from the uploads queue.`,
+                  });
+                  fetch('/api/videos', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids: pendingIds, status: 'DISMISSED' }),
+                  }).catch(() => {});
+                }}
+                onRestoreDismissedVideo={(id) => {
+                  const target = videos.find((v) => v.id === id);
+                  setVideos((prev) =>
+                    prev.map((v) =>
+                      v.id === id ? { ...v, status: 'PENDING', errorMessage: undefined } : v
+                    )
+                  );
+                  if (target) {
+                    setNotice({
+                      type: 'info',
+                      text: `Restored "${target.title}" to the uploads queue.`,
+                    });
+                  }
+                  fetch('/api/videos', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, status: 'PENDING' }),
+                  }).catch(() => {});
+                }}
+                onRestoreAllDismissed={() => {
+                  const dismissedIds = videos
+                    .filter((v) => v.status === 'DISMISSED')
+                    .map((v) => v.id);
+                  if (dismissedIds.length === 0) return;
+                  const idSet = new Set(dismissedIds);
+                  setVideos((prev) =>
+                    prev.map((v) =>
+                      idSet.has(v.id)
+                        ? { ...v, status: 'PENDING', errorMessage: undefined }
+                        : v
+                    )
+                  );
+                  setNotice({
+                    type: 'info',
+                    text: `Restored ${dismissedIds.length} dismissed upload${dismissedIds.length === 1 ? '' : 's'} to the queue.`,
+                  });
+                  fetch('/api/videos', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids: dismissedIds, status: 'PENDING' }),
+                  }).catch(() => {});
+                }}
+                onDeleteDismissedVideo={(id) => {
+                  const target = videos.find((v) => v.id === id);
+                  setVideos((prev) => prev.filter((v) => v.id !== id));
+                  if (target) {
+                    setNotice({
+                      type: 'info',
+                      text: `Deleted "${target.title}".`,
+                    });
+                  }
+                  fetch(`/api/videos?id=${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                  }).catch(() => {});
+                }}
                 syncing={syncing}
                 analyzingId={analyzingId}
               />
@@ -1199,7 +1327,7 @@ export function DigestWorkspace() {
       </main>
 
       <footer className="border-t border-[#E7E2D8] dark:border-[#2E2A25] mt-16">
-        <div className="mx-auto max-w-[1200px] px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78716C] dark:text-[#A8A29E]">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78716C] dark:text-[#A8A29E]">
           <span>
             EuroETF Dispatch · Educational research companion for Moldova-based ETF beginners
           </span>

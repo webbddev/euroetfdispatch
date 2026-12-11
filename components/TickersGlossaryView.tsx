@@ -47,7 +47,7 @@ export function TickersGlossaryView({ videos }: TickersGlossaryViewProps) {
   return (
     <div className="space-y-14">
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-10 border-b border-[#E7E2D8] dark:border-[#2E2A25]">
-        <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-7 min-w-0 flex flex-col justify-between space-y-6">
           <div className="space-y-3">
             <p className="text-xs tracking-wider uppercase text-[#78716C] dark:text-[#A8A29E]">
               Moldova Beginner Reference Ledger

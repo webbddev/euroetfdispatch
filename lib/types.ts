@@ -33,7 +33,8 @@ export type VideoStatus =
   | 'PENDING'
   | 'TRANSCRIPT_UNAVAILABLE'
   | 'ANALYZED'
-  | 'FAILED';
+  | 'FAILED'
+  | 'DISMISSED';
 
 export interface Channel {
   id: string;

@@ -74,8 +74,8 @@ export function ArticleDetail({
   }
 
   return (
-    <article className="py-10 border-t border-[#E7E2D8] dark:border-[#2E2A25]">
-      <div className="max-w-3xl">
+    <article className="py-8 sm:py-10 border-t border-[#E7E2D8] dark:border-[#2E2A25]">
+      <div className="max-w-3xl min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
           <p className="text-xs tracking-wide text-[#78716C] dark:text-[#A8A29E] tabular-nums">
             {indexLabel ? `${indexLabel} · ` : ''}
@@ -119,7 +119,7 @@ export function ArticleDetail({
         </p>
 
         <div
-          className={`mt-6 max-w-2xl text-[15.5px] leading-[1.75] text-[#292524] dark:text-[#E7E2D8] space-y-4 ${
+          className={`mt-6 max-w-2xl text-[15.5px] leading-[1.75] text-[#292524] dark:text-[#E7E2D8] space-y-4 break-words ${
             isLead
               ? '[&>p:first-of-type]:first-letter:text-5xl [&>p:first-of-type]:first-letter:font-serif [&>p:first-of-type]:first-letter:font-semibold [&>p:first-of-type]:first-letter:float-left [&>p:first-of-type]:first-letter:mr-3 [&>p:first-of-type]:first-letter:mt-1 [&>p:first-of-type]:first-letter:leading-none [&>p:first-of-type]:first-letter:text-[#14532D] dark:[&>p:first-of-type]:first-letter:text-[#4ADE80]'
               : ''
